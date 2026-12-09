@@ -1,0 +1,21 @@
+name: Keep API warm
+
+# Render's free plan puts the API to sleep after 15 minutes without traffic, and the first
+# request then takes about a minute. Pinging it every 10 minutes during working hours keeps
+# the live demo fast for visitors. Working hours only, to stay inside the free 750 h/month.
+on:
+  schedule:
+    - cron: '*/10 11-22 * * 1-5' # Mon-Fri, 08:00-20:00 in Argentina (UTC-3)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping TriageAI health endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: GET https://triage-ai-api-j687.onrender.com/api/health
+        run: curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 10 "https://triage-ai-api-j687.onrender.com/api/health"
